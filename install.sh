@@ -3,25 +3,28 @@ set -euo pipefail
 
 SUPPORT_DIR="$HOME/Library/Application Support/notproton"
 PLUGIN_DIR="$SUPPORT_DIR/plugins"
+PLUGIN_LIB_DIR="$PLUGIN_DIR/fpslimit"
 
-mkdir -p "$SUPPORT_DIR" "$PLUGIN_DIR"
+mkdir -p "$PLUGIN_DIR" "$PLUGIN_LIB_DIR"
 
 # If run from inside the repo directory:
 if [ -f "bin/libfpslimit.dylib" ] && [ -f "fpslimit.conf" ]; then
-  cp -f "bin/libfpslimit.dylib" "$SUPPORT_DIR/libfpslimit.dylib"
+  cp -f "bin/libfpslimit.dylib" "$PLUGIN_LIB_DIR/libfpslimit.dylib"
   cp -f "fpslimit.conf" "$PLUGIN_DIR/fpslimit.conf"
+  rm -f "$SUPPORT_DIR/libfpslimit.dylib"
   echo "==> Installed notproton-fpslimit successfully!"
-  echo "==> Restart Steam to see the FPS Limiter slider in your game's Compatibility tab."
+  echo "==> Restart Steam and turn on Enable FPS Limiter in your game's Compatibility tab."
   exit 0
 fi
 
 # If bin/ doesn't exist but fpslimit.m does, compile it:
 if [ -f "fpslimit.m" ] && [ -f "fpslimit.conf" ]; then
   make
-  cp -f "bin/libfpslimit.dylib" "$SUPPORT_DIR/libfpslimit.dylib"
+  cp -f "bin/libfpslimit.dylib" "$PLUGIN_LIB_DIR/libfpslimit.dylib"
   cp -f "fpslimit.conf" "$PLUGIN_DIR/fpslimit.conf"
+  rm -f "$SUPPORT_DIR/libfpslimit.dylib"
   echo "==> Built and installed notproton-fpslimit successfully!"
-  echo "==> Restart Steam to see the FPS Limiter slider in your game's Compatibility tab."
+  echo "==> Restart Steam and turn on Enable FPS Limiter in your game's Compatibility tab."
   exit 0
 fi
 
@@ -34,9 +37,17 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 curl -fsSL "$LATEST_URL" -o "$TMP_DIR/notproton-fpslimit.zip"
 unzip -q "$TMP_DIR/notproton-fpslimit.zip" -d "$TMP_DIR"
 
-cp -f "$TMP_DIR/libfpslimit.dylib" "$SUPPORT_DIR/libfpslimit.dylib"
+if [ -f "$TMP_DIR/fpslimit/libfpslimit.dylib" ]; then
+  cp -f "$TMP_DIR/fpslimit/libfpslimit.dylib" "$PLUGIN_LIB_DIR/libfpslimit.dylib"
+elif [ -f "$TMP_DIR/libfpslimit.dylib" ]; then
+  cp -f "$TMP_DIR/libfpslimit.dylib" "$PLUGIN_LIB_DIR/libfpslimit.dylib"
+else
+  echo "Error: libfpslimit.dylib not found in release archive." >&2
+  exit 1
+fi
 cp -f "$TMP_DIR/fpslimit.conf" "$PLUGIN_DIR/fpslimit.conf"
+rm -f "$SUPPORT_DIR/libfpslimit.dylib"
 
 echo "==> Installed notproton-fpslimit successfully!"
-echo "==> Restart Steam to see the FPS Limiter slider in your game's Compatibility tab."
+echo "==> Restart Steam and turn on Enable FPS Limiter in your game's Compatibility tab."
 

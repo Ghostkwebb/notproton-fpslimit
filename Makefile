@@ -1,7 +1,8 @@
 CC ?= clang
 MIN_VER ?= 15.0
-SUPPORT_DIR ?= $(HOME)/Library/Application Support/notproton
-PLUGIN_DIR  ?= $(SUPPORT_DIR)/plugins
+SUPPORT_DIR    ?= $(HOME)/Library/Application Support/notproton
+PLUGIN_DIR     ?= $(SUPPORT_DIR)/plugins
+PLUGIN_LIB_DIR ?= $(PLUGIN_DIR)/fpslimit
 
 DYLIB_NAME := libfpslimit.dylib
 OUT_DIR    := bin
@@ -26,18 +27,21 @@ $(TARGET): fpslimit.m
 	@lipo -info $@
 
 install: $(TARGET)
-	@mkdir -p "$(SUPPORT_DIR)" "$(PLUGIN_DIR)"
-	cp -f $(TARGET) "$(SUPPORT_DIR)/$(DYLIB_NAME).new"
-	mv -f "$(SUPPORT_DIR)/$(DYLIB_NAME).new" "$(SUPPORT_DIR)/$(DYLIB_NAME)"
+	@mkdir -p "$(PLUGIN_DIR)" "$(PLUGIN_LIB_DIR)"
+	cp -f $(TARGET) "$(PLUGIN_LIB_DIR)/$(DYLIB_NAME).new"
+	mv -f "$(PLUGIN_LIB_DIR)/$(DYLIB_NAME).new" "$(PLUGIN_LIB_DIR)/$(DYLIB_NAME)"
 	cp -f $(CONF_NAME) "$(PLUGIN_DIR)/$(CONF_NAME).new"
 	mv -f "$(PLUGIN_DIR)/$(CONF_NAME).new" "$(PLUGIN_DIR)/$(CONF_NAME)"
-	@echo "==> Installed $(DYLIB_NAME) -> $(SUPPORT_DIR)/"
+	rm -f "$(SUPPORT_DIR)/$(DYLIB_NAME)"
+	@echo "==> Installed $(DYLIB_NAME) -> $(PLUGIN_LIB_DIR)/"
 	@echo "==> Installed $(CONF_NAME) -> $(PLUGIN_DIR)/"
-	@echo "Restart Steam to see the FPS Limiter slider in your game's Compatibility tab!"
+	@echo "Restart Steam and turn on Enable FPS Limiter in your game's Compatibility tab!"
 
 uninstall:
+	rm -f "$(PLUGIN_LIB_DIR)/$(DYLIB_NAME)"
 	rm -f "$(SUPPORT_DIR)/$(DYLIB_NAME)"
 	rm -f "$(PLUGIN_DIR)/$(CONF_NAME)"
+	rmdir "$(PLUGIN_LIB_DIR)" 2>/dev/null || true
 	@echo "==> Uninstalled fpslimit plugin."
 
 clean:
